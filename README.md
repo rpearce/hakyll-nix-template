@@ -17,6 +17,12 @@
     nix run . clean && \
     nix run . watch
   ```
+* If you change the dependencies in `ssg/ssg.cabal`, regenerate the Nix
+  derivation that `flake.nix` builds from the dev shell:
+
+  ```default
+  (cd ssg && cabal2nix . > default.nix) && nix fmt
+  ```
 
 ## Features
 
@@ -41,8 +47,9 @@
   * has your shell environment
   * has `hakyll-site` (for building/watching/cleaning hakyll projects)
   * has `hakyll-init` (for generating new projects)
-  * can have anything else you put in the `shell.buildInputs` of the
-    `hakyllProject` in `flake.nix`
+  * has Haskell Language Server, `cabal`, `hlint`, `ormolu` and `cabal2nix`
+  * can have anything else you add to `nativeBuildInputs` in
+    `devShells.default` in `flake.nix`
   * is set up to run `ghci` with some defaults and the modules loaded so you can
     make your own changes and test them out in the ghci REPL
 
@@ -55,8 +62,8 @@
 
   [hakyll-nix]λ ghci
   ...
-  [1 of 1] Compiling Main    ( ssg/src/Main.hs, interpreted )
-  ...
+  [9 of 10] Compiling Main    ( ssg/src/Main.hs, interpreted )
+  Ok, 9 modules loaded.
 
   λ >
   ```
@@ -162,3 +169,25 @@ cached artifacts instead of rebuilding from source.
 1. Add it as a `CACHIX_AUTH_TOKEN` secret at
    `https://github.com/<you>/<your-repo>/settings/secrets/actions` (this is the
    secret name the workflow reads).
+
+### Pinned GitHub Actions (workflow lockfile)
+
+`./.github/workflows/actions.lock` is a [workflow dependency
+lockfile](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles).
+It pins every action the workflow uses to a commit SHA, including actions those
+actions use internally (such as `actions/upload-artifact` inside
+`actions/upload-pages-artifact`). The runner runs the locked commit, so a moved
+or hijacked tag can't change what runs.
+
+* Dependabot keeps it current: when it bumps an action, it updates the matching
+  lockfile entry in the same pull request.
+* If you add or change a `uses:` line yourself, regenerate the lockfile with
+  the [`gh actions-lock`](https://github.com/github/gh-actions-lock) extension
+  and commit it along with the workflow:
+
+  ```default
+  gh extension install github/gh-actions-lock
+  gh actions-lock
+  ```
+* Optional: turn on the **Require lockfile** policy (**Settings → Actions →
+  Policies**) so workflows that aren't covered by the lockfile can't run.

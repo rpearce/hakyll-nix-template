@@ -1,11 +1,36 @@
-{ mkDerivation, base, filepath, hakyll, lib, pandoc, slugger, text }:
+{ mkDerivation
+, base
+, bytestring
+, containers
+, directory
+, filepath
+, hakyll
+, lib
+, pandoc
+, slugger
+, tagsoup
+, text
+, time
+}:
 mkDerivation {
   pname = "ssg";
   version = "0.1.0.0";
   src = ./.;
   isLibrary = false;
   isExecutable = true;
-  executableHaskellDepends = [ base filepath hakyll pandoc slugger text ];
-  license = lib.licenses.bsd3;
+  executableHaskellDepends = [
+    base
+    bytestring
+    containers
+    directory
+    filepath
+    hakyll
+    pandoc
+    slugger
+    tagsoup
+    text
+    time
+  ];
+  license = lib.meta.getLicenseFromSpdxId "BSD-3-Clause";
   mainProgram = "hakyll-site";
 }
