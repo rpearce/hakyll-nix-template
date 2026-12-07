@@ -28,6 +28,10 @@
         # trips that helper's disallowed-references check and fails the build.
         # The generated site is identical either way; this just keeps the build
         # reliable across Linux and macOS.
+        #
+        # ./ssg/default.nix is generated from ./ssg/ssg.cabal; after changing
+        # the cabal file's dependencies, regenerate it from the dev shell:
+        #   (cd ssg && cabal2nix . > default.nix) && nix fmt
         hakyll-site = pkgs.haskellPackages.callPackage ./ssg { };
 
         website = pkgs.stdenv.mkDerivation {
@@ -74,7 +78,7 @@
         devShells.default = pkgs.haskellPackages.shellFor {
           packages = _: [ hakyll-site ];
           withHoogle = false;
-          nativeBuildInputs = [ hakyll-site ] ++ (with pkgs.haskellPackages; [
+          nativeBuildInputs = [ hakyll-site pkgs.cabal2nix ] ++ (with pkgs.haskellPackages; [
             cabal-install
             haskell-language-server
             hlint
